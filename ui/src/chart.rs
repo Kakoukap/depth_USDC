@@ -35,8 +35,8 @@ pub(crate) const AXIS_W: f32 = 74.0;
 pub(crate) const TIME_H: f32 = 20.0;
 const SUB_H: f32 = 70.0;
 /// Every chart interval (minutes); the first six sit in the toolbar, the rest in its menu.
-const TFS: [(i64, &str); 12] = [(1, "1m"), (5, "5m"), (15, "15m"), (60, "1H"), (240, "4H"), (1440, "1D"),
-    (3, "3m"), (30, "30m"), (120, "2H"), (360, "6H"), (720, "12H"), (10080, "1W")];
+const TFS: [(i64, &str); 13] = [(1, "1m"), (5, "5m"), (15, "15m"), (60, "1H"), (240, "4H"), (1440, "1D"),
+    (2, "2m"), (3, "3m"), (30, "30m"), (120, "2H"), (360, "6H"), (720, "12H"), (10080, "1W")];
 const TF_QUICK: usize = 6;
 
 /// The venue-native history interval an interval is built from (venues serve 1/5/15/60/240m;
@@ -690,6 +690,28 @@ mod tests {
     }
     fn mv(x: f32, y: f32) -> egui::Event { egui::Event::PointerMoved(pos2(x, y)) }
     fn btn(x: f32, y: f32, down: bool) -> egui::Event { egui::Event::PointerButton { pos: pos2(x, y), button: egui::PointerButton::Primary, pressed: down, modifiers: Default::default() } }
+
+    #[test]
+    fn two_minute_interval_is_available_and_resamples_one_minute_bars() {
+        assert!(TFS.iter().any(|(tf, label)| *tf == 2 && *label == "2m"));
+        assert_eq!(native_tf(2), 1, "2m should be built from 1m history");
+
+        let t0 = 1_794_182_400_000;
+        let bars = vec![
+            Bar { t: t0, o: 100.0, h: 102.0, l: 99.0, c: 101.0, vol: 3.0, buy: 2.0, sell: 1.0, cvd: 1.0, liq_long: 1.0, ..Default::default() },
+            Bar { t: t0 + 60_000, o: 101.0, h: 103.0, l: 100.0, c: 102.0, vol: 5.0, buy: 3.0, sell: 2.0, cvd: 2.0, liq_long: 2.0, ..Default::default() },
+            Bar { t: t0 + 120_000, o: 102.0, h: 104.0, l: 101.0, c: 103.0, vol: 7.0, buy: 4.0, sell: 3.0, cvd: 3.0, ..Default::default() },
+        ];
+
+        let out = resample(&bars, 2);
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0].t, t0);
+        assert_eq!((out[0].o, out[0].h, out[0].l, out[0].c), (100.0, 103.0, 99.0, 102.0));
+        assert_eq!((out[0].vol, out[0].buy, out[0].sell, out[0].cvd), (8.0, 5.0, 3.0, 2.0));
+        assert_eq!(out[0].liq_long, 3.0);
+        assert_eq!(out[1].t, t0 + 120_000);
+        assert_eq!((out[1].o, out[1].h, out[1].l, out[1].c), (102.0, 104.0, 101.0, 103.0));
+    }
 
     #[test]
     fn the_widget_pans_asks_for_older_bars_and_resets() {
