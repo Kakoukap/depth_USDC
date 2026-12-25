@@ -35,8 +35,21 @@ pub(crate) const AXIS_W: f32 = 74.0;
 pub(crate) const TIME_H: f32 = 20.0;
 const SUB_H: f32 = 70.0;
 /// Every chart interval (minutes); the first six sit in the toolbar, the rest in its menu.
-const TFS: [(i64, &str); 13] = [(1, "1m"), (5, "5m"), (15, "15m"), (60, "1H"), (240, "4H"), (1440, "1D"),
-    (2, "2m"), (3, "3m"), (30, "30m"), (120, "2H"), (360, "6H"), (720, "12H"), (10080, "1W")];
+const TFS: [(i64, &str); 13] = [
+    (1, "1m"),
+    (2, "2m"),
+    (5, "5m"),
+    (60, "1H"),
+    (240, "4H"),
+    (1440, "1D"),
+    (15, "15m"),
+    (3, "3m"),
+    (30, "30m"),
+    (120, "2H"),
+    (360, "6H"),
+    (720, "12H"),
+    (10080, "1W"),
+];
 const TF_QUICK: usize = 6;
 
 /// The venue-native history interval an interval is built from (venues serve 1/5/15/60/240m;
